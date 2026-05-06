@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const http = axios.create({ baseURL: "/api", timeout: 30_000 });
+const baseURL = import.meta.env.VITE_API_URL || "/api";
+const http = axios.create({ baseURL, timeout: 30_000 });
 
 export const getHealth          = ()       => http.get("/health");
 export const getSupervisedData  = ()       => http.get("/data/supervised");

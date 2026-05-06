@@ -4,6 +4,7 @@ Trains both Indian-dataset models on startup.
 Datasets and model files are saved to disk under backend/data/ and backend/saved_models/.
 """
 
+import os
 from flask import Flask, jsonify
 from flask_cors import CORS
 
@@ -16,7 +17,13 @@ from routes.data        import data_bp
 
 def create_app() -> Flask:
     app = Flask(__name__)
-    CORS(app, origins=["http://localhost:5173", "http://localhost:3000"])
+    allowed_origins = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        os.getenv("FRONTEND_URL", ""),
+    ]
+    allowed_origins = [o for o in allowed_origins if o]
+    CORS(app, origins=allowed_origins or "*")
 
     print("\n[app] Training supervised model (Indian Car Selling Price)...")
     sup = CarPriceModel()
@@ -54,4 +61,5 @@ def create_app() -> Flask:
 
 if __name__ == "__main__":
     application = create_app()
-    application.run(host="0.0.0.0", port=5000, debug=False)
+    port = int(os.getenv("PORT", 5000))
+    application.run(host="0.0.0.0", port=port, debug=False)
